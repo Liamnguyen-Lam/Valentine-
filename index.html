@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine?</title>
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      background: radial-gradient(1000px 650px at 50% 20%, #2b0b3d, #0b0810);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:#fff;
+    }
+
+    .card{
+      width:min(420px, 88vw);
+      aspect-ratio: 1 / 1;
+      padding:26px;
+      border-radius:24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      border:1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+      display:grid;
+      grid-template-rows: 1fr auto auto;
+      gap:14px;
+      align-items:center;
+      justify-items:center;
+    }
+
+    h1{
+      margin:0;
+      text-align:center;
+      font-size: clamp(22px, 4.2vw, 34px);
+      line-height:1.12;
+    }
+
+    .sub{
+      margin:0;
+      color: rgba(255,255,255,0.75);
+      text-align:center;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .buttons{
+      position: relative;
+      width: 100%;
+      height: 180px;
+    }
+
+    button{
+      position:absolute;
+      padding: 14px 22px;
+      font-size: 18px;
+      font-weight: 800;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 160ms ease, left 140ms ease, top 140ms ease, opacity 160ms ease;
+      transform-origin: center;
+      will-change: transform, left, top;
+    }
+
+    #yesBtn{
+      background: linear-gradient(180deg, #ff4d86, #ff2d6c);
+      color: #fff;
+      left: 22%;
+      top: 62px;
+    }
+
+    #noBtn{
+      background: linear-gradient(180deg, #4a4a62, #303044);
+      color: #f2f2fb;
+      border: 1px solid rgba(255,255,255,0.12);
+      left: 58%;
+      top: 62px;
+    }
+
+    .msg{
+      min-height: 26px;
+      font-size: 16px;
+      color: #ffb3d1;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="question">Will you be my valentine?</h1>
+    <p class="sub" id="sub">Choose wisely 😄</p>
+
+    <div class="buttons" id="area">
+      <button id="yesBtn" type="button">Yes</button>
+      <button id="noBtn" type="button">No</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const area   = document.getElementById("area");
+    const msg    = document.getElementById("msg");
+    const question = document.getElementById("question");
+    const sub = document.getElementById("sub");
+
+    let yesScale = 1.0;
+    let noScale  = 1.0;
+
+    // Tweak these for faster/slower change:
+    const YES_GROW   = 0.16;
+    const NO_SHRINK  = 0.12;
+
+    // Keep clickable as long as possible:
+    // We'll allow it to get very small but not 0.
+    const NO_MIN = 0.08;
+    const YES_MAX = 3.4;
+
+    function applyScales(){
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform  = `scale(${noScale})`;
+      // Make tiny "No" still visible but not too faint
+      noBtn.style.opacity = String(Math.max(0.25, noScale));
+    }
+
+    function moveNoSomewhereElse(){
+      // Use the area’s size and the NO button’s current rendered size.
+      const areaRect = area.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const maxX = Math.max(0, areaRect.width  - noRect.width);
+      const maxY = Math.max(0, areaRect.height - noRect.height);
+
+      // Random position
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+    }
+
+    // Main behavior: click NO => NO shrinks + dodges, YES grows
+    noBtn.addEventListener("click", () => {
+      msg.textContent = "Aww… are you sure? 🥺";
+
+      yesScale = Math.min(YES_MAX, yesScale + YES_GROW);
+      noScale  = Math.max(NO_MIN,  noScale  - NO_SHRINK);
+
+      applyScales();
+      moveNoSomewhereElse();
+    });
+
+    // Optional: also dodge on hover so it's harder (comment out if you don't want)
+    noBtn.addEventListener("mouseenter", () => {
+      // Only dodge if it’s not too tiny (so it stays clickable many times)
+      if (noScale > 0.10) moveNoSomewhereElse();
+    });
+
+    // YES click => win
+    yesBtn.addEventListener("click", () => {
+      question.textContent = "YAY!! 💖";
+      sub.textContent = "Happy Valentine’s!";
+      msg.textContent = "You said YES 😭💘";
+
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      yesBtn.style.cursor = "default";
+      noBtn.style.cursor = "default";
+      noBtn.style.opacity = "0.6";
+    });
+
+    applyScales();
+  </script>
+</body>
+</html>
